@@ -1,282 +1,318 @@
 # Project Ludwig: Music Generation through Deep Learning
----
-## __Introduction__
-Recently, machine learning and artificial intelligence has gotten a great deal of attention in the media. Other words that are usually heard in the same breath are deep learning, neural networks, and big data. With this focus on this subset of technology, companies and independent people have designed and implemented them to various degrees. Here are some of the most famous examples that may come to mind:
-- [Alexa](https://www.technologyreview.com/s/608571/alexa-understand-me/)
-- [AlphaGo](https://deepmind.com/research/alphago/)
-- [Deep Blue Chess AI](https://www.wired.com/2017/05/what-deep-blue-tells-us-about-ai-in-2017/)
-
-With my background in neuroscience and classical music, I latched on to the subset of people that are interested in  machine-generated music. The most important questions I wonder about are:
-1. What purpose does music serve humanity, if any? 
-2. Is music inherently human?
-	* Can a machine learn to create music?
-	* Can the music a machine composes evoke the same emotion that human music can?
-	* Can a machine learn to compose like the musical giants of the past and present? 
-		- Examples: Adele, Bach, Beethoven, Chopin, Coldplay, Gershwin, Taylor Swift
-
-### Ludwig S.T. Meinung
-With these questions in mind, I (as a fledgling data scientist) set out to work on my first machine-generated music project. Instead of simply naming my project using the "Deep _______" convention, I tried giving my model a name. I got this idea from an article (which I, of course, cannot find any more) about a scientist that gave his model a full name and tried using it in daily conversation. For demonstration purposes, I'm going to call his model "John Smith".
-> Person: Hey this music is pretty good. Who's it by?
-> Researcher: John Smith.
-> Person: Oh yeah? I've never heard of that guy!
-
-In a way, John Smith has passed the [Turing Test](https://en.wikipedia.org/wiki/Turing_test) of music, where the person listening could not tell that the music he likes has been machine generated. With this idea in mind, I wanted to achieve something similar with my own model. For inspiration, I turned to the given name of one of my heroes, [Ludwig van Beethoven](https://www.biography.com/people/ludwig-van-beethoven-9204862). (Photo credit goes to [ClassicFM](http://www.classicfm.com/composers/beethoven/guides/reasons-love-beethoven/))
-
-![Beethoven](https://github.com/guangyic/projectludwig/blob/master/siteelements/beethoven.png?raw=true)
-
-The last word, "Meinung", is the German word for mind or soul, which resonated with me due to the philosophical(?) nature of the question "is music inherently human?" from above. 
-
-Finally, I added "S" and "T" as a further joke, because if you take the initials, it spells "L.S.T.M", which stands for long-short term memory, which is the deep learning model I use for this project. I will go into what LSTM is below.
-
-
-### Machine Learning and Deep Learning
-Neural networks were inspired by the brain. Just as a primer, a neuron is the basic building block of the brain. These neurons carry information everywhere through networks. The sum of all these neuronal networks is what we call the brain. Here is an example of how two neurons work together to pass information, and a stained image of what a neuron network looks like (images from [Khan Academy](https://www.khanacademy.org/science/biology/human-biology/neuron-nervous-system/a/overview-of-neuron-structure-and-function) and [Every Stock Photo](http://www.everystockphoto.com/photo.php?imageId=309897), respectively)
-
-![Neuron](https://github.com/guangyic/projectludwig/blob/master/siteelements/neuron1.png?raw=true)
-
-![Neuron Network](https://github.com/guangyic/projectludwig/blob/master/siteelements/neuron2.png?raw=true)
-
-As a point of reference, the largest neural network implementations that are currently being used number around  thousands or tens of thousands of neurons; the human brain contains 86,000,000,000 (86 billion) neurons. 
-
-#### Classical Neural Networks and Long-short Term Memory (LSTM)
-The diagram below shows a classical neural network ([Image Source](https://upload.wikimedia.org/wikipedia/commons/thumb/4/46/Colored_neural_network.svg/300px-Colored_neural_network.svg.png)). The basic neural network has one input layer, one hidden layer, and one output layer. The hidden layer is where all the training happens.
-
-![Classical Neural Network](https://github.com/guangyic/projectludwig/blob/master/siteelements/classicalneural.png?raw=true)
-
-Any classical neural network that has more than one hidden layer, by definition, is considered deep learning. The issue with basic neural networks is that it has a memory problem. As an example, someone is trying to produce some text based on a book. In English, we learned that nouns, pronouns, and verbs belong to specific parts of a sentence. Here is a simple sentence:
-> Dogs chase cats
-> (Noun-verb-noun)
-
-Using our own memory, we know that the verb comes after the noun, and then the next noun comes after the verb. However, training the neural network without a sense of memory may produce something like this:
-
-> Dogs dogs dogs dogs cats cats chase cats chase dogs chase chase dogs
-
-How do we solve this problem? This is where recursive neural networks come in ([Image Source](http://colah.github.io/posts/2015-08-Understanding-LSTMs))
-
-![RNN](https://github.com/guangyic/projectludwig/blob/master/siteelements/rnn.png?raw=true)
-
-A recursive neural network (RNN) takes the output and reinserts it into the model as an input. Using this, the model gains a sense of memory and is able to draw context out of the input. An LSTM is a special type of RNN that solves an issue called the long-term dependency problem. [Colah](http://colah.github.io/posts/2015-08-Understanding-LSTMs/) does a fantastic job explaining the advntages of LSTMs. For my purposes here, I will just say that music generation requires the specialized LSTM due to how long musical phrases can be. 
 
 ---
-I believe that should be enough background behind what questions I am looking to answer, and how I go about implementing this project. The following provides information and instructions on how to replicate what I did. 
 
-Happy music generation!
+## Introduction
 
----
-## __Preparation__
-1. Create a folder named "midi" in your working directory
-2. These scripts were written in a Linux environment in macOS High Sierra. I used Python 2.7.14. If you are using Windows, ensure that the commands that reference directories use ' / ' instead of ' \ ' (I have some of these filled in here and there from when I used my Windows PC to train my model)
-3. Ensure that you have all of the following scripts: 
-	* main.py
-	* extract.py
-	* musicology.py
-	* training.py
-	* check.py
-4. If you wish to use your own MIDI files, place them in the "midi" folder. Ideally, have 3-5 pieces inside to provide some diversity for your model to train on.
+Project Ludwig (full name: **Ludwig S.T. Meinung**) is a deep-learning system
+that learns the musical style of a set of MIDI training pieces and generates
+new compositions in that style.  It was originally built to generate piano
+music in the style of Beethoven.
 
-### _Required Standard Python Packages_
-- collections
-- copy
-- datetime
-- itertools
-- os
-- pickle
-- random
-- sys
+The name is a tribute to Ludwig van Beethoven and a subtle acronym: the
+initials **L.S.T.M** stand for *Long Short-Term Memory* — the neural network
+architecture at the heart of the project.  The word *Meinung* is German for
+"mind" or "opinion", nodding at the philosophical question the project explores:
 
-### _Required Non-Standard Python Packages (version numbers I used included)_
-- [Keras](https://keras.io) ver 2.0.8
-- [MuseScore](https://musescore.org) ver 2.1.0 rev 871c8ce
-- [music21](http://web.mit.edu/music21/) ver 4.1.0
-- [NumPy](http://www.numpy.org) ver 1.13.3
-- [PyGame](https://www.pygame.org/news) ver 1.9.3
-- [TensorFlow](https://www.tensorflow.org) ver 1.3.0
+> *Can a machine learn to compose music that sounds genuinely human?*
+
+If a listener cannot tell that a piece was machine-generated, the model has
+in effect passed a musical [Turing Test](https://en.wikipedia.org/wiki/Turing_test).
 
 ---
-## __Implementation__
 
-### _Step 0: Get some MIDIs_
+## How It Works
 
-If you do not have a ready source of MIDIs to train, or want to try something else other than what I have provided in my Github, feel free to look at some of the following:
-1. [Classical Archives](https://www.classicalarchives.com/midi.html)
-2. [Free MIDI (pop sub-section)](https://freemidi.org/genre-pop)
-3. [Kunst der Fuge](http://www.kunstderfuge.com/beethoven/chamber.htm)
-4. [MIDI World (pop sub-section)](http://www.midiworld.com/search/?q=pop)
-5. [Piano MIDI](http://www.piano-midi.de)
+### The Pipeline at a Glance
 
-As mentioned above, ensure that these files are placed inside a folder named "midi" in your working directory.
-
-### _Step 1: Reading & Converting_
-
-Before anything can be done, we need to first convert the MIDI to a Python-readable format. In order to do this, I use music21.converter and move everything into a dictionary.
-
-```python
-# Parse the MIDI data for separate melody and accompaniment parts, then flatten the parts into one line
-midi_data = converter.parse(data)
-midi_data_flat = midi_data.flat
-
-# Extracts the time signature and the metronome marking from the MIDI
-timesig = midi_data_flat.getElementsByClass(meter.TimeSignature)[0]
-mmark = midi_data_flat.getElementsByClass(tempo.MetronomeMark)[0]
-
-# Extracts the notes and chords from the MIDI        
-notes = midi_data_flat.getElementsByClass(note.Note).notes
-chords = midi_data_flat.getElementsByClass(chord.Chord)
-
-# Extracts the temporal offsets of the notes and chords from the MIDI                
-notes_offsets = [a.offset for a in notes]
-chords_offsets = [b.offset for b in chords]
- 
-# Stores in the dictionary      
-dictionary[str(training_set[n])] = {"notes":notes, "notes_offsets":notes_offsets, "chords":chords,
-"chords_offsets":chords_offsets, "timesig":timesig, "metronome":mmark}}
+```
+MIDI files
+    │
+    ▼
+extract.py   ── parse notes & chords, build per-piece event dictionary
+    │
+    ▼
+musicology.py ── encode notes as grammar strings  (C/S/R + duration + interval)
+    │
+    ▼
+training.py  ── vectorise grammar, train 3-layer LSTM
+    │
+    ▼
+main.py      ── sample model, decode grammar → music21 stream
+    │
+    ▼
+check.py     ── prune duplicates, clamp octaves
+    │
+    ▼
+Output MIDI  (midi/ludwig<N>_epochs.midi)
 ```
 
-#### Chord and Note Variables
-When looking in the dictionary, the notes will appear in the following format:
+### Step 1 — Reading & Converting (`extract.py`)
 
-```python
-"C,0.250,<P4,m-2>"
+Each MIDI file is parsed with [music21](http://web.mit.edu/music21/).  The
+parser collapses all instrument parts into a single flat stream, then extracts:
+
+- **Notes** — individual pitches (`music21.note.Note`) and their beat offsets.
+- **Chords** — simultaneous pitches (`music21.chord.Chord`) and their offsets.
+
+These are stored in a per-file dictionary so later steps can look up the
+harmonic context (which chord is "current") at any beat position.
+
+### Step 2 — Music Theory Encoding (`musicology.py`)
+
+Each note is translated into a compact grammar token, for example:
+
+```
+C,0.500,<P4,m-2>
 ```
 
-The first variable will indicate:
-- C: A chord
-- S: A single pitch in the scale
-- R: A rest
-- X: A single pitch that does not belong to the scale
+| Field | Meaning |
+|-------|---------|
+| `C`   | Note type: **C** = chord tone, **S** = scale tone, **R** = rest |
+| `0.500` | Duration in quarter-note beats (0.125 = 8th, 0.25 = quarter, 0.5 = half, 1.0 = whole) |
+| `<P4,m-2>` | Interval range from the previous note (upper bound, lower bound).  Only present from the second note onward. |
 
-The second variable indicates the duration of the note in relation to the bar. In the above example, a duration of 0.250 indicates that the note/chord duration is 1/4 of the overall bar (for you musicians out there, assuming the time signature is 4/4, this would indicate that the note is a quarter/crotchet note). 
+**Note-type classification priority:**
+1. If the element is a rest → `R`
+2. If the pitch is in the current chord → `C`
+3. If the pitch is in the chord's major/minor scale → `S`
+4. Otherwise → `C` (fallback)
 
-Finally, the last set of variables indicates the maximum distance (higher, then lower) the note/chord is relative to the previous note/chord. 
+All notes across all training pieces are concatenated into one flat **corpus**
+of tokens.  The set of unique tokens forms the model's **vocabulary**.
 
-After the music has been turned into Python-readable data, I convert the data into sets and dictionaries in preparation for feeding the music into a neural network.
+### Step 3 — LSTM Training (`training.py`)
 
-```python
-# Excerpt of converting the list of music variables 
-grouped_string = "".join(theory_list_fin)
-corpus = grouped_string.split(' ')
-values = set(corpus)
-val_indices = dict((v, i) for i, v in enumerate(values))
-indices_val = dict((i, v) for i, v in enumerate(values))
+The LSTM learns to predict the *next* grammar token given a window of the
+previous `bars` (default 100) tokens.
+
+**Architecture:**
+```
+Input (batch, 100, N_vocab)
+  ↓  LSTM(128, return_sequences=True)
+  ↓  LSTM(128, return_sequences=True)
+  ↓  LSTM(128, return_sequences=False)
+  ↓  Dropout(0.2)
+  ↓  Dense(N_vocab) + Softmax
+Output: probability distribution over vocabulary
 ```
 
-### _Step 2: Training the Model_
+Training examples are constructed with a sliding window of stride 3.
+The loss function is categorical cross-entropy; the optimiser is RMSprop.
 
-#### Preparing for the Model
+### Step 4 — Generation (`main.py`)
 
-Now that the music is in a Python-readable format, it needs to turn into a format that models understand. Generally, models will accept matrices comprised of either booleans or scalar values. As there is a mixture of both categorical and continuous variables, I opted to use the boolean method.
+After training, the model generates a new piece bar by bar:
 
-After getting the dimensions of the data that needs to be fed into the model, I formatted the X and y variables into the correct shape and then populated it with the respective boolean values corresponding to the type of note/chord as well as the duration and interval distances. 
+1. A random chord from the training corpus is chosen to anchor the bar's harmony.
+2. A random window from the corpus seeds the LSTM's context.
+3. The model predicts tokens one at a time, sliding the context window forward
+   with each prediction, until 4 beats have been accumulated.
+4. The grammar string is decoded back to music21 Note/Rest objects
+   (`musicology.unparse_rules`), constrained by the anchor chord.
 
-```python
-X = np.zeros((len(sentences), bars, N_values), dtype=np.bool)
-y = np.zeros((len(sentences), N_values), dtype=np.bool)
-    
-for i, sentence in enumerate(sentences):
-    for t, val in enumerate(sentence):
-        X[i, t, val_indices[val]] = 1
-        y[i, val_indices[next_values[i]]] = 1
-```
+**Softmax temperature (`DIVERSITY = 0.5`):**  Values below 1 make the model
+more conservative (safer harmonies); values above 1 make it more exploratory
+(and potentially more dissonant).
 
-#### Model
-The model uses Keras with a TensorFlow backend. I found that a three-layer LSTM model works best in terms of rate of convergence. This is modified text from the Keras documentation for text generation, as what we are accomplishing here is very similar.
+### Step 5 — Post-processing (`check.py`)
 
-I use a default of 700 epochs for training - depending on how much music is fed in, this number may need to increase or can be decreased.
+Three cleanup passes are applied before writing the output:
 
-```python
-# Create the LSTM model and create the layers
-model = Sequential()
-model.add(LSTM(128, return_sequences=True, input_shape=(bars, N_values)))
-model.add(LSTM(128, return_sequences=True))
-model.add(LSTM(128, return_sequences=False))
-
-# Add a dropout layer to provide some regularization
-model.add(Dropout(0.2))
-
-# Add a fully-connected dense layer with a softmax activation
-# Use softmax because we want the probailities to add up to 1
-model.add(Dense(N_values))
-model.add(Activation('softmax'))
-
-# Compile the model
-# RMSprop converges faster than the other optimizers (adadelta is next fastest)
-# Categorical_crossentropy loss function allows faster convergence without the slowdown in learning inherent in other
-# loss functions
-model.compile(loss='categorical_crossentropy', optimizer='rmsprop')
-
-# Fit the model, then save it    
-model.fit(X, y, batch_size=128, nb_epoch=epochs)
-model.save('model_music_gen.h5')
-```
-__Disclaimer:__ Again, depending on the length of the piece(s) and their complexity, training to convergence can take anywhere from 4 seconds per epoch up to close to 60 seconds per epoch. If you have access to a cloud GPU or your own CUDA-enabled GPU, this will speed up training significantly. 
-
-### _Step 3: Prediction & Production_
-Once the model has finished training, music generation can begin! 
-
-In order to do this, the predictions from the model have to move back from Python-readable format to MIDI. At the moment, the output focuses on the chords from the original music in order to make predictions.
-
-```python
-# set up audio stream for generated music
-out_stream = stream.Stream()
-
-# Generation loop
-
-# Establish the offset of each note/chord (starts at 0)
-curr_offset = 0.0
-loopEnd = len(giant_piece_chords)
-
-# Create a music21 stream of the chords from the original music
-curr_chords_master = stream.Voice()
-for loopIndex in range(loopEnd):
-    # get chords from file
-    curr_chords_master.insert((giant_piece_chords_offsets[loopIndex].offset 
-                               % 4), giant_piece_chords[loopIndex])
-
-# The number of bars the output song will be
-midi_loop_duration = 24
-
-# This will create a list of random chords from the original music
-# Using these chords, the model will predict which notes will
-# follow based on the previous notes/chords
-random_chord_picker = random.sample(range(loopEnd), midi_loop_duration)
-```
-
-Once this is done, a series of functions will take over to generate rests, chords, and notes based on the model. As these are done, another group of functions will remove notes or chords that are repeated or too close together (which creates dissonant sound). 
-
-Finally, the music21 notation can be played with PyPlayer and then exported to MIDI format.
-
-```python
-# Play the final stream through output (see 'play' lambda function below)
-play = lambda x: midi.realtime.StreamPlayer(x).play()
-play(out_stream)
-
-# Export music as MIDI
-mf = midi.translate.streamToMidiFile(out_stream)
-mf.open(out_fn, 'wb')
-mf.write()
-mf.close()
-```
+| Pass | Function | What it does |
+|------|----------|--------------|
+| 1 | `prune_rules` | Removes consecutive duplicate grammar tokens |
+| 2 | `prune_notes` | Removes back-to-back notes with identical pitch + duration |
+| 3 | `clean_up_notes` | Clamps all notes to octaves 3–7 (comfortable piano range) |
 
 ---
-## __Results__
 
-I have uploaded some of the outputs that I produced using the Beethoven sonatas onto SoundCloud. I completed these with 700 epochs. 
+## Preparation
 
-[![SoundCloud](https://github.com/guangyic/projectludwig/blob/master/siteelements/soundcloud.png?raw=true)](https://soundcloud.com/guang-yi-chua/sets/project-ludwig-output)
+### Requirements
 
-MuseScore also allows you to view the output in standard musical notation (should there be any interest in attempting to play this in real life).
+- **Python 3.8 or newer**
+- Dependencies (install via pip):
+
+```bash
+pip install -r requirements.txt
+```
+
+`requirements.txt`:
+```
+tensorflow>=2.10.0
+music21>=8.1.0
+numpy>=1.23.0
+```
+
+> **GPU note:** TensorFlow will automatically use a CUDA-enabled GPU if one is
+> present.  Training on a GPU can be 10–50× faster than on a CPU for large
+> corpora or high epoch counts.
+
+### File Layout
+
+```
+projectludwig/
+├── midi/                  ← put your .mid training files here
+│   └── *.mid
+├── main.py                ← entry point
+├── extract.py             ← MIDI parsing
+├── musicology.py          ← grammar encoding/decoding
+├── training.py            ← LSTM model
+├── check.py               ← post-processing
+├── requirements.txt
+└── README.md
+```
+
+### Getting MIDI Files
+
+If you do not have MIDI files, the following are good sources:
+
+- [Classical Archives](https://www.classicalarchives.com/midi.html)
+- [Kunst der Fuge — Beethoven](http://www.kunstderfuge.com/beethoven/chamber.htm)
+- [Piano MIDI](http://www.piano-midi.de)
+- [Free MIDI (pop)](https://freemidi.org/genre-pop)
+- [MIDI World](http://www.midiworld.com)
+
+Place 3–5 pieces in the `midi/` directory.  More diversity in the training set
+generally produces more interesting output.
+
+---
+
+## Usage
+
+```bash
+# Train for the default 700 epochs and generate a piece
+python main.py
+
+# Train for a custom number of epochs (e.g. 2000)
+python main.py 2000
+```
+
+The output MIDI is written to:
+
+```
+midi/ludwig<epochs>_epochs.midi
+```
+
+The trained model is saved as `model_music_gen.h5` in the working directory.
+
+---
+
+## Module Reference
+
+### `main.py`
+
+| Symbol | Type | Description |
+|--------|------|-------------|
+| `initiate(N)` | function | CLI entry point; parses argv, calls `generate()` |
+| `generate(...)` | function | Full end-to-end pipeline |
+| `__predict(...)` | function | One forward pass of the model → next grammar token |
+| `__sample(preds, diversity)` | function | Temperature-scaled multinomial sampling |
+| `__generate_rules(...)` | function | Generates one bar's grammar string via autoregressive decoding |
+
+**Constants inside `generate()`:**
+
+| Name | Default | Description |
+|------|---------|-------------|
+| `BARS` | 100 | LSTM context window length (tokens) |
+| `MAX_TRIES` | 100 | Retry budget for valid first-note selection |
+| `DIVERSITY` | 0.5 | Softmax temperature |
+| `BPM` | 100 | Tempo of the output MIDI |
+| `MIDI_LOOP_DURATION` | 24 | Number of bars to generate |
+
+---
+
+### `extract.py`
+
+| Symbol | Type | Description |
+|--------|------|-------------|
+| `get_musical_data(training_set, midi_number, cwd)` | function | Top-level parser; returns `(dictionary, theory_syntax)` |
+| `get_corpus_data(theory_syntax)` | function | Builds the flat token list and vocabulary index maps |
+| `__parse_midi(...)` | function | Loads MIDI, extracts notes/chords and their offsets |
+| `__get_theory_syntax(...)` | function | Converts event dict → grammar strings via `parse_melody()` |
+
+---
+
+### `musicology.py`
+
+| Symbol | Type | Description |
+|--------|------|-------------|
+| `parse_melody(fullMeasureNotes, fullMeasureChords)` | function | Encodes a note stream → grammar string |
+| `unparse_rules(rules, chords)` | function | Decodes a grammar string → `stream.Voice` of notes |
+| `__pick_ranged_note(...)` | function | Selects a note within a pitch range that satisfies a harmonic constraint |
+| `__is_scale_tone(chord, note)` | function | Tests whether a note belongs to the chord's scale |
+| `__is_chord_tone(chord, note)` | function | Tests whether a note belongs to the chord itself |
+| `__generate_chord_tone(chord)` | function | Returns a random pitch from the chord |
+| `__generate_scale_tone(chord)` | function | Returns a random pitch from the chord's scale |
+
+---
+
+### `training.py`
+
+| Symbol | Type | Description |
+|--------|------|-------------|
+| `build_model(corpus, val_indices, bars, epochs)` | function | Constructs, trains, saves, and returns the Keras LSTM |
+
+---
+
+### `check.py`
+
+| Symbol | Type | Description |
+|--------|------|-------------|
+| `prune_rules(rules)` | function | Collapses consecutive duplicate grammar tokens |
+| `prune_notes(notes)` | function | Drops back-to-back notes with identical pitch + duration |
+| `clean_up_notes(notes)` | function | Clamps note octaves to the range [3, 7] |
+
+---
+
+## Results
+
+Sample outputs generated from Beethoven sonatas (700 training epochs) are
+available on [SoundCloud](https://soundcloud.com/guang-yi-chua/sets/project-ludwig-output).
+
+MuseScore can open the output MIDI to display it in standard notation:
 
 ![Music Output](https://github.com/guangyic/projectludwig/blob/master/siteelements/output_music.png?raw=true)
 
-### Areas for Improvement
-Currently, this model and code makes the assumption that the time and key signature of the piece is constant. With pieces that involve temporal or key modulation, this could lead to odd syncopation in the production of the original music, or to sequences of notes that do not necessarily make sense from a music theory standpoint. 
+---
 
-The current musical output is intended for piano. Looking at the sample output above, it would appear that the model does not yet know how to discriminate what is playable by human hands in terms of range and interval distance. I am not sure if this can be improved at this point in time, but it should be possible to implement output for more than one instrument.
+## Known Limitations & Areas for Improvement
 
-I extract the time signature and metronome markings, but at the moment, do not use it for anything. Future versions will find a way to incorporate these into the generations. 
+- **Fixed time and key signature:** The model assumes 4/4 time throughout.
+  Pieces with time- or key-signature changes may produce odd syncopation.
+- **Hand span:** Generated chords sometimes span intervals that are
+  physically difficult for a human pianist to play.
+- **Single instrument:** Output is monophonic melody + chord; multi-instrument
+  arrangements are not yet supported.
+- **Metronome and time-signature extraction:** The parser reads these values
+  but does not yet use them to condition generation.
 
 ---
-## Conclusion
-This is an elementary implementation of deep learning with regards to musical training and production. Due to time constraints, I was not able to implement everything I had set out to do. Writing the rules for basic music theory (tonic-predominant-dominant-tonic) and variations of this proved difficult to do within the time frame, so the production rules are not as rigorous as I would like. I also outlined some of the areas I would like to improve above.
 
-With this said, I gained a great understanding of how neural networks work in a real world application, and I hope that anyone that wishes to learn from or improve this code feels free to do so.
+## Background: Why LSTMs for Music?
+
+Classical recurrent neural networks (RNNs) struggle with long-range
+dependencies — by the time the network reaches the end of a long phrase, the
+gradient signal from the beginning has all but vanished (the *vanishing
+gradient* problem).
+
+LSTMs solve this with a **cell state** (a kind of long-term memory) and three
+learnable *gates* that control what information to write, read, and forget.
+This allows the model to remember, for example, that a piece started in C
+major even while generating notes dozens of beats later.
+
+For an accessible explanation of LSTMs, see
+[Christopher Olah's illustrated guide](http://colah.github.io/posts/2015-08-Understanding-LSTMs/).
+
+---
+
+## Conclusion
+
+Project Ludwig is an end-to-end demonstration of applying sequence-to-sequence
+deep learning to symbolic music generation.  The grammar-based intermediate
+representation keeps the vocabulary manageable while still encoding the
+musically relevant properties of each note: its harmonic role, duration, and
+melodic motion.
+
+Contributions and improvements are welcome.
