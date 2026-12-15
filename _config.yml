@@ -1,3 +1,7 @@
-theme: jekyll-theme-minimal
-name: Guang Yi's GitHub
+title: "Project Ludwig"
+description: "Music generation through deep learning: a 3-layer LSTM that composes in the style of Beethoven. General Assembly capstone, 2017."
 author: Guang Yi Chua
+lang: en-GB
+repo_url: https://github.com/guangyic/projectludwig
+plugins:
+  - jekyll-seo-tag
